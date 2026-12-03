@@ -47,20 +47,29 @@ def set_style(variant: str = "notebook", outlined_patches: bool = False) -> None
     The paper variant always has outlined patches; for the notebook variant they are off unless `outlined_patches=True`."""
     if variant not in VARIANTS:
         raise ValueError(f"variant {variant!r}: use one of {VARIANTS}")
-    apply_house_style()
+    mpl.rcParams.update(rc_params(variant, outlined_patches))
     mpl.rcParams["axes.prop_cycle"] = cycler(color=[P.get(n) for n in P.CYCLE])
-    mpl.rcParams.update(_NOTEBOOK)
+
+
+def rc_params(variant: str = "notebook", outlined_patches: bool = False) -> dict:
+    """The rcParams that set_style(variant, outlined_patches) applies on top of matplotlib's defaults, colour cycle
+    excluded (font sizes in pt, line widths in pt)."""
+    if variant not in VARIANTS:
+        raise ValueError(f"variant {variant!r}: use one of {VARIANTS}")
+    out = {**_BASE, **_NOTEBOOK}
     if outlined_patches or variant == "paper":
-        mpl.rcParams.update(OUTLINED_PATCHES)
+        out.update(OUTLINED_PATCHES)
     if variant == "paper":
-        mpl.rcParams.update(PAPER_RC)
+        out.update(PAPER_RC)
+    return out
 
 
-def _legend(ax, loc="best", **kwargs):
-    """Black-bordered opaque square legend; does nothing when the axes has no labelled artists."""
-    if not ax.get_legend_handles_labels()[0]:
+def _legend(target, loc="best", **kwargs):
+    """Black-bordered opaque square legend on an axes or a figure. Returns None, drawing nothing, when an axes has no
+    labelled artists and no `handles` are given; a figure legend is always drawn (it collects from all axes)."""
+    if "handles" not in kwargs and hasattr(target, "get_legend_handles_labels") and not target.get_legend_handles_labels()[0]:
         return None
-    return ax.legend(loc=loc, **{"edgecolor": P.INK, "framealpha": 1.0, "fancybox": False, **kwargs})
+    return target.legend(loc=loc, **{"edgecolor": P.INK, "framealpha": 1.0, "fancybox": False, **kwargs})
 
 
 legend = _legend

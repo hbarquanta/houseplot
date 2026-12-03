@@ -13,7 +13,7 @@ from . import elements, palette, render
 from .figure import figure, figure_info, panel_labels, provenance, save
 from .quantities import label
 from .roles import groups, register_roles, role
-from .style import STYLE_VERSION, finish, legend, set_style
+from .style import STYLE_VERSION, finish, legend, rc_params, set_style
 
 __all__ = ["elements", "palette", "render", "figure", "panel_labels", "figure_info", "provenance", "save", "label", "groups",
-           "register_roles", "role", "STYLE_VERSION", "finish", "legend", "set_style"]
+           "register_roles", "role", "STYLE_VERSION", "finish", "legend", "rc_params", "set_style"]
