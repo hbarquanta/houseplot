@@ -1,0 +1,9 @@
+% Wrapper for one preview: pdflatex -jobname=<name> "\def\body{<name>.tex}\input{standalone.tex}"
+\documentclass[border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{houseplot_tikz}
+\begin{document}
+\input{sizes.tex}
+\input{\body}
+\end{document}

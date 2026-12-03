@@ -1,0 +1,49 @@
+# The house palette: the ONE source of the colour hex values for Python (palette.py reads this file) and for TikZ
+# (houseplot.tikz writes houseplot_colors.tex from it). Atom colours live in elements.py, old values for reproducing
+# old figures in legacy.py.
+#
+# Base colours and shades are the ones that exist in the earlier project style modules, under the names those
+# files use. Everything else refers to these by NAME (see roles.py).
+# The order of the entries is the order of palette.PALETTE.
+
+[colors]
+# base colours (dataviz reference palette, categorical slots 1-3 plus violet)
+BLUE = "#2a78d6"
+ORANGE = "#eb6834"
+AQUA = "#1baf7a"
+VIOLET = "#6250d6"
+# neutrals
+INK = "#0b0b0b"
+INK2 = "#52514e"
+MUTED = "#8a8984"
+LIGHT = "#e6e5e1"
+GRID = "#e6e5e1"                  # name in the reaction-path module (equals LIGHT)
+SURFACE = "#ffffff"
+# shades (earlier project style modules)
+LIGHT_BLUE = "#a9c8f0"
+LIGHT_ORANGE = "#f2a27f"
+LIGHT_VIOLET = "#c7c0f0"
+MID_BLUE = "#6fa3e6"
+DARK_BLUE = "#1d4f94"
+DARK_ORANGE = "#b5421a"
+# COLORS dict entries of an earlier style module that are not the palette colours above ("accent" is AQUA, "edge" is INK)
+NEUTRAL = "#898781"
+WARN = "#c0392b"
+# reaction-path plots: fill of a band that did not converge
+NOT_CONVERGED_FILL = "#f3d2c4"
+# slab drawings (moved here 2026-11-14, values unchanged): marks in the flat slab and spin drawings
+SPIN_DOWN = "#2a7ad6"             # spin-down site marker (spin-up uses the O colour of elements.py)
+BOND_GREEN = "#2a9d3a"            # contact line between parallel-spin neighbours
+SOFT_INK = "#222222"              # marker edges and antiparallel contact lines
+FIXED_RING = "#111111"            # ring of atoms fixed in a relaxation
+SITE_GREY = "#cfcfcf"             # de-emphasised atoms (O in the spin maps)
+SITE_GREY_EDGE = "#777777"
+
+[cycle]
+# house colour cycle of the data plots: orange, blue, green first
+order = ["ORANGE", "BLUE", "AQUA", "VIOLET", "MUTED", "INK"]
+
+[tikz]
+# Light fill of the schematic boxes (house palette lightened for fills): fraction of the colour mixed with white.
+# 0.22 is the look chosen on 2026-12-03 (the "recoloured" variant of the design previews).
+fill_fraction = 0.22              # <name>Fill: box fills

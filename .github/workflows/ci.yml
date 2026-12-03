@@ -1,0 +1,87 @@
+name: CI
+
+# Same checks as ci_local.sh. Runs on every push and pull request.
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write          # the "CI red on main" tracking issue (last step)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0     # the lint step diffs against the commit before the push
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned dependencies
+        run: pip install -r requirements-ci.txt
+
+      # The package itself, without extras: a plain install must import (light dependencies only)
+      - name: Install and import the package
+        shell: bash
+        run: |
+          pip install .
+          cd "$RUNNER_TEMP" && python -c "import houseplot, houseplot.tikz; print(houseplot.__file__)"
+
+      # ruff on the Python files this push changes (old files are not mass-reformatted or linted)
+      - name: Lint changed files
+        shell: bash
+        run: |
+          base="${{ github.event.before }}"
+          [ "${{ github.event_name }}" = "pull_request" ] && base="${{ github.event.pull_request.base.sha }}"
+          case "$base" in ""|0000000000000000000000000000000000000000) base=HEAD~1 ;; esac
+          .github/scripts/lint_changed.sh "$base" 2>&1 | tee "$RUNNER_TEMP/ruff.log"
+
+      # Coverage is reported (job summary), not enforced.
+      - name: Tests
+        shell: bash
+        run: |
+          python -m pytest -q --cov=. --cov-report=json:"$RUNNER_TEMP/coverage.json" tests 2>&1 | tee "$RUNNER_TEMP/pytest.log"
+          { echo "### Coverage"; python -m coverage report --format=markdown --skip-covered; } >> "$GITHUB_STEP_SUMMARY" || true
+          python -m coverage report --format=total 2>/dev/null | sed "s/^/coverage total: /; s/$/ %/" || true
+
+      # Per-file coverage for analysis: `gh run download <run id> -n coverage`
+      - name: Upload coverage data
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: ${{ runner.temp }}/coverage.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+      # One open issue labelled ci-red while main is red: opened on the first red run, a comment per further
+      # red run, closed by the first green run.
+      - name: Track red CI on main
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create ci-red --color B60205 --description "CI on main is failing" --force >/dev/null
+          # REST list, not `gh issue list` (search-backed, lags seconds behind a new issue)
+          open=$(gh api "repos/$GITHUB_REPOSITORY/issues?labels=ci-red&state=open" -q '.[].number' | sort -n)
+          sha=${GITHUB_SHA::7}
+          if [ "$RESULT" = "success" ]; then
+            for n in $open; do gh issue close "$n" --comment "Green again at $sha: $RUN_URL"; done
+            exit 0
+          fi
+          open=$(echo "$open" | head -1)
+          { echo "Commit $sha (\`$(git log -1 --format=%s | cut -c1-120)\`), run $RUN_URL"
+            echo
+            echo "Failing:"
+            echo '```'
+            { grep -h -E '^(FAILED|ERROR) ' "$RUNNER_TEMP/pytest.log" 2>/dev/null || true; grep -h -E '^[^ ]+\.py:[0-9]+:' "$RUNNER_TEMP/ruff.log" 2>/dev/null || true; } | head -20
+            [ -f "$RUNNER_TEMP/pytest.log" ] && tail -1 "$RUNNER_TEMP/pytest.log"
+            echo '```'; } > "$RUNNER_TEMP/body.md"
+          if [ -n "$open" ]; then gh issue comment "$open" --body-file "$RUNNER_TEMP/body.md"
+          else gh issue create --title "CI red on main" --label ci-red --body-file "$RUNNER_TEMP/body.md"; fi

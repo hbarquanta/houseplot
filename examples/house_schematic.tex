@@ -1,0 +1,26 @@
+% The house TikZ style (chosen 2026-12-03): a schematic of one round of active learning, drawn with the role styles of
+% houseplot_tikz.sty. Fills encode one thing, the role of a box (hp step, hp method, hp engine, hp record, hp user);
+% each fill is 22 % of its palette colour on white. Planned, not built: dashed.
+\begin{tikzpicture}[hp picture,
+  stp/.style={hp step, size step},
+  mth/.style={hp method, size methods},
+  eng/.style={hp engine, size engine},
+  rec/.style={hp record},
+  usr/.style={hp user},
+  later/.style={hp step, hp planned, size later},
+  arr/.style={hp arrow}, lin/.style={hp line}, looparr/.style={hp arrow},
+]
+\input{workflow_loop_body.tex}
+\node[hp key, hp fill=Blue] (k1) at ([xshift=0.2cm,yshift=-0.42cm]ledger.south west) {};
+\node[anchor=west] (t1) at (k1.east) {step};
+\node[hp key, hp fill=Aqua] (k2) at ([xshift=0.45cm]t1.east) {};
+\node[anchor=west] (t2) at (k2.east) {methods};
+\node[hp key, hp fill=Violet] (k3) at ([xshift=0.45cm]t2.east) {};
+\node[anchor=west] (t3) at (k3.east) {engine};
+\node[hp key, hp fill=Muted] (k4) at ([xshift=0.45cm]t3.east) {};
+\node[anchor=west] (t4) at (k4.east) {verdict and logbook};
+\node[hp key, hp fill=Orange] (k5) at ([xshift=0.45cm]t4.east) {};
+\node[anchor=west] (t5) at (k5.east) {the user};
+\node[hp key, hp fill=Blue, hp planned] (k6) at ([xshift=0.45cm]t5.east) {};
+\node[anchor=west] at (k6.east) {planned, not built};
+\end{tikzpicture}

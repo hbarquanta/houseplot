@@ -1,0 +1,11 @@
+# Pinned packages of the GitHub CI run (and of the local checks where the venv lacks them).
+# Add the project's own test dependencies here with exact versions (pip freeze of the venv the code runs in).
+pytest==9.0.3
+pytest-cov==7.1.0
+ruff==0.17.6
+# houseplot test dependencies (versions of the venv the library runs in, 2026-12-02)
+matplotlib==3.10.8
+numpy==2.4.4
+cycler==0.12.1
+pillow==12.2.0
+ase==3.28.0

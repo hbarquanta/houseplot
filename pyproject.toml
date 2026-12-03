@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "houseplot"
+version = "0.1.0"
+description = "One house plot style for all projects: palette, element colours, matplotlib style, structure renders and TikZ colours from one source."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+# A plain install needs only these light packages; everything heavier is an optional extra.
+dependencies = ["matplotlib", "cycler", "numpy"]
+
+[project.optional-dependencies]
+render = ["ovito", "ase", "pillow"]     # houseplot.render (OVITO structure renders), imported only when called
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+houseplot = ["palette.toml", "rc_snapshot.json", "tex/*.tex", "tex/*.sty"]

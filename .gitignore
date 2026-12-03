@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.cache/
+venv/
+.venv/
+.coverage
+coverage.xml
+pytest.log
+ruff.log
+*.egg-info/

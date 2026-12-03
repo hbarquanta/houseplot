@@ -1,0 +1,60 @@
+% Layout of the example schematic (one round of active learning).
+% house_schematic.tex defines the styles used here, then \input's this file inside its tikzpicture:
+%   stp mth eng (step, methods, engine), rec (verdict and logbook), usr (the user), later (planned step),
+%   arr lin (arrows, plain lines), looparr (continue / stop arrows of the round).
+\foreach \i/\name/\txt in {0/build/{\textbf{00 Build structures}},
+                           1/sample/{\textbf{01 Sample}},
+                           2/score/{\textbf{02 Score}},
+                           3/select/{\textbf{03 Select}},
+                           4/label/{\textbf{04 Label}},
+                           5/train/{\textbf{05 Train}},
+                           6/eval/{\textbf{06 Evaluate}},
+                           7/stop/{\textbf{Stop or continue}}}
+  \node[stp] (\name) at (\i*3.2,0) {\txt};
+\foreach \a/\b in {build/sample, sample/score, score/select, select/label, label/train, train/eval, eval/stop}
+  \draw[looparr] (\a) -- (\b);
+\draw[looparr, rounded corners=3pt] (stop.north) -- ++(0,0.45) -| node[pos=0.25, above, inner sep=1.5pt]
+  {continue: next round with the new committee} (build.north);
+\foreach \name/\txt in {build/{bulk, slabs, clusters,\\[-1pt]alloys, adsorbates},
+                        sample/{MD: NVT, NVE, MDEF;\\[-1pt]NEB},
+                        score/{force disagreement,\\[-1pt]descriptors},
+                        select/{PCA, farthest point\\[-1pt]sampling, random\\[-1pt]sampling},
+                        label/{DFT single point:\\[-1pt]energies and forces},
+                        train/{fine-tuning or\\[-1pt]from scratch;\\[2pt]cross-validated or\\[-1pt]bootstrap committee},
+                        eval/{held-out test set:\\[-1pt]RMSE energy,\\[-1pt]RMSE forces;\\[2pt]MD stability},
+                        stop/{thresholds reached?\\[-1pt]energy, forces,\\[-1pt]forces on H}}
+  \node[mth] (g\name) at ([yshift=-0.3cm]\name.south) {\txt};
+\foreach \name in {build, sample, score, select, label, train, eval, stop}
+  \draw[lin] (\name.south) -- (g\name.north);
+\foreach \name/\txt in {build/{MACE},
+                        sample/{NQCD, ASE, GöNEB\\[-1pt]with MACE},
+                        score/{MACE},
+                        label/{FHI-aims},
+                        train/{MACE},
+                        eval/{MACE}}
+  \node[eng] (e\name) at ([yshift=-0.3cm]g\name.south) {\txt};
+\foreach \name in {build, sample, score, label, train, eval}
+  \draw[lin] (g\name.south) -- (e\name.north);
+\node[rec, wide, anchor=north west] (judge) at ([yshift=-1.45cm]gbuild.south west)
+  {Verify: written rules applied to the plan of the step and to what was measured from files};
+\foreach \name in {select, stop}
+  \draw[arr] (g\name.south) -- (g\name.south |- judge.north);
+\foreach \name in {build, sample, score, label, train, eval}
+  \draw[arr] (e\name.south) -- (e\name.south |- judge.north);
+\node[rec, verdict, anchor=north west] (acc) at ([yshift=-0.5cm]judge.south west)
+  {\textbf{accepted}\\[-1pt]no compute cost,\\[-1pt]every rule passes};
+\node[usr, verdict, anchor=north] (usr) at ([yshift=-0.5cm]judge.south)
+  {\textbf{needs your yes}\\[-1pt]the step costs compute;\\[-1pt]you answer in your words};
+\node[rec, verdict, anchor=north east] (rej) at ([yshift=-0.5cm]judge.south east)
+  {\textbf{refused}\\[-1pt]a rule blocks it,\\[-1pt]with the reason};
+\foreach \v in {acc, usr, rej}
+  \draw[arr] (\v.north |- judge.south) -- (\v.north);
+\draw[arr] (usr.west) -- node[above, inner sep=1.5pt] {yes, on this machine} (acc.east);
+\node[rec, wide, anchor=north west] (ledger) at ([yshift=-0.5cm]acc.south west)
+  {Logbook: every plan, verdict, answer and result, append-only};
+\foreach \v in {acc, usr, rej}
+  \draw[arr] (\v.south) -- (\v.south |- ledger.north);
+\node[later, anchor=west] (distil) at ([xshift=0.9cm]stop.east |- gstop.center) {\textbf{Distillation}\\[-1pt]into ACE};
+\node[later, anchor=north] (prod) at ([yshift=-0.55cm]distil.south) {\textbf{Production}\\[-1pt]observables};
+\draw[looparr, rounded corners=3pt] (stop.east) -- ++(0.45,0) |- node[pos=0.25, right, inner sep=1.5pt] {stop} (distil.west);
+\draw[arr] (distil) -- (prod);

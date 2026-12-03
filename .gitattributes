@@ -1,0 +1,2 @@
+# EVENTS.md is append-only and several sessions append to its end at the same time: merge both sides instead of conflicting.
+docs/EVENTS.md merge=union
