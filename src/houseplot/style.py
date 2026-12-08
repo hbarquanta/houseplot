@@ -9,16 +9,16 @@ from cycler import cycler
 from . import palette as P
 
 # CONFIG ---------------------------------------------------------------------------------------------------------------
-STYLE_VERSION = "houseplot-style-1"
+STYLE_VERSION = "houseplot-style-2"   # 2: STIX font, +2 pt (2026-12-08)
 
 _BASE = {      # full black box, no grid, bordered opaque square legend, serif mathtext
-    "font.size": 12, "axes.titlesize": 13, "axes.labelsize": 12, "xtick.labelsize": 10, "ytick.labelsize": 10,
-    "legend.fontsize": 10,
+    "font.size": 14, "axes.titlesize": 15, "axes.labelsize": 14, "xtick.labelsize": 12, "ytick.labelsize": 12,   # +2 pt with STIX (user 2026-12-08)
+    "legend.fontsize": 12,
     "axes.linewidth": 1.3, "axes.edgecolor": P.INK,
     "axes.spines.top": True, "axes.spines.right": True, "axes.spines.left": True, "axes.spines.bottom": True,
     "axes.grid": False,
     "legend.edgecolor": P.INK, "legend.framealpha": 1.0, "legend.fancybox": False,
-    "mathtext.fontset": "dejavuserif", "font.family": "DejaVu Serif",
+    "mathtext.fontset": "stix", "font.family": "STIXGeneral",   # Times-like, as in ACS/Science text (user 2026-12-08)
     "figure.dpi": 120, "savefig.dpi": 200, "savefig.bbox": "tight",
 }
 _NOTEBOOK = {   # notebook additions
@@ -30,8 +30,8 @@ OUTLINED_PATCHES = {   # optional on top of the notebook style: outlined bars
     "patch.edgecolor": P.INK, "patch.linewidth": 0.9, "patch.force_edgecolor": True, "hatch.linewidth": 0.8,
 }
 PAPER_RC = {   # journal column width (7.0 in two-column, 3.4 in one-column)
-    "font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7,
-    "legend.fontsize": 7, "axes.linewidth": 0.9, "lines.linewidth": 1.0, "lines.markersize": 4,
+    "font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9, "xtick.labelsize": 8, "ytick.labelsize": 8,   # STIX: +1 pt
+    "legend.fontsize": 8, "axes.linewidth": 0.9, "lines.linewidth": 1.0, "lines.markersize": 4,
     "lines.markeredgewidth": 0.5, "patch.linewidth": 0.7, "figure.dpi": 150,
 }
 VARIANTS = ("notebook", "paper")

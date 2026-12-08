@@ -36,10 +36,10 @@ VARIANTS = {
 
 # Radii of atoms in FLAT 2D drawings (matplotlib circles), in Angstrom of the drawing. They are drawing scales, smaller
 # than the OVITO radii above so neighbours do not hide each other. Values as used in the slab drawings (moved here 2026-11-14):
-#   path      reaction-path views: every surface metal 1.28, H 0.42
+#   path      reaction-path views: every surface metal 1.28, H 0.30
 #   slab_map  slab top view / sphere maps;  slab_side, slab_top  slab side and top drawings
 DRAW_2D = {
-    "path": {"metal": 1.28, "H": 0.42},
+    "path": {"metal": 1.28, "H": 0.30},   # H 0.30: two H at the H2 bond (0.74 A) do not overlap (user 2026-12-08)
     "slab_map": {"Cu": 1.0, "O": 0.65},
     "slab_side": {"Cu": 0.78, "O": 0.5},
     "slab_top": {"Cu": 0.85, "O": 0.55},

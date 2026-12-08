@@ -38,7 +38,7 @@ ATOM_RADII = dict(ATOM_RADII_PLOT_ATOMS)
 # style constants of the old reaction-path module
 METAL_STYLE = {m: (elements.DEFAULTS[m].fill, elements.DEFAULTS[m].edge) for m in ("Cu", "Pd")}
 CU_COLOR, CU_EDGE, H_COLOR = elements.DEFAULTS["Cu"].fill, elements.DEFAULTS["Cu"].edge, elements.DEFAULTS["H"].fill
-R_CU, R_H = 1.28, 0.42                                   # radii of the flat reaction-path drawings
+R_CU, R_H = 1.28, 0.30                                   # radii of the flat reaction-path drawings
 XL_HEIGHT, YL_E = "H$_2$ height above the top metal layer (Å)", "E − E(adsorbed pair) (eV)"
 
 _warned = False
