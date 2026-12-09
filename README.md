@@ -11,7 +11,7 @@ pytest with a coverage report. Pinned CI packages: `requirements-ci.txt`. A red 
 "CI red on main" (label `ci-red`), which closes itself on the next green run.
 
 ## Install
-`pip install "houseplot @ git+https://github.com/hbarquanta/houseplot@v0.2.0"` (pin a tag). A plain install needs only
+`pip install "houseplot @ git+https://github.com/hbarquanta/houseplot@v0.3.0"` (pin a tag). A plain install needs only
 matplotlib, numpy and cycler; `houseplot[render]` adds OVITO, ASE and Pillow for the structure renders (`houseplot.render`,
 imported only when called). For development: `pip install -e .` into the Python of the project that plots.
 
