@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "houseplot"
-version = "0.1.0"
+version = "0.2.0"
 description = "One house plot style for all projects: palette, element colours, matplotlib style, structure renders and TikZ colours from one source."
 readme = "README.md"
 license = "MIT"
