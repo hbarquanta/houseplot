@@ -160,3 +160,53 @@ def test_cluster_map_refuses_bad_input(ax, features, labels, picks):
     from houseplot import pca
     with pytest.raises(ValueError):
         pca.cluster_map(ax, features, labels, picks=picks)
+
+
+# ------------------------------------------------------------------ cluster_map style (group PCA look)
+
+def pool_layer(axes):
+    """The collection with all 5 points (the pool layer, first one drawn)."""
+    return axes.collections[0]
+
+
+def test_cluster_map_points_have_a_thin_black_edge_alpha_and_are_rasterized(ax):
+    """Pool points: INK edge, line width 0.6, alpha strictly between 0 and 1, rasterized."""
+    from houseplot import pca
+    pca.cluster_map(ax, FEATURES, LABELS)
+    layer = pool_layer(ax)
+    assert np.allclose(np.asarray(layer.get_edgecolor())[:, :3], to_rgba(palette.INK)[:3])
+    assert np.allclose(layer.get_linewidth(), 0.6)
+    assert 0.0 < layer.get_alpha() < 1.0
+    assert layer.get_rasterized()
+
+
+def test_cluster_map_legend_is_inside_the_axes_opaque_with_black_edge_and_square_corners(ax):
+    from houseplot import pca
+    pca.cluster_map(ax, FEATURES, LABELS, picks=[1])
+    legend = ax.get_legend()
+    assert legend is not None and legend._loc == 0          # loc="best"
+    frame = legend.get_frame()
+    assert frame.get_alpha() == 1.0 and not legend.get_frame().get_boxstyle().__class__.__name__ == "Round"
+    assert np.allclose(to_rgba(frame.get_edgecolor())[:3], to_rgba(palette.INK)[:3])
+    assert legend.get_bbox_to_anchor().bounds == ax.bbox.bounds or legend.get_bbox_to_anchor().width in (0, ax.bbox.width)
+
+
+def test_cluster_map_without_legend_draws_none(ax):
+    from houseplot import pca
+    pca.cluster_map(ax, FEATURES, LABELS, picks=[1], legend=False)
+    assert ax.get_legend() is None
+
+
+def test_cluster_map_with_more_clusters_than_colours_uses_one_plain_colour(ax):
+    """Five different labels (more than the 3 cluster colours): all points share one colour, not a repeating cycle."""
+    from houseplot import pca
+    pca.cluster_map(ax, FEATURES, np.arange(5))
+    assert len(set(point_colours(ax).values())) == 1
+
+
+def test_cluster_map_unclustered_frames_are_grey_whatever_the_number_of_clusters(ax):
+    from houseplot import pca
+    pca.cluster_map(ax, FEATURES, np.array([0, 0, 1, 1, -1]))
+    colour = point_colours(ax)
+    assert colour[(10.0, 0.0)] != colour[(0.0, 0.0)]
+    assert np.allclose(colour[(10.0, 0.0)][:3], to_rgba(palette.get("LIGHT"))[:3])
