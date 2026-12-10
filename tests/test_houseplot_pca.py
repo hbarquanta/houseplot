@@ -197,11 +197,67 @@ def test_cluster_map_without_legend_draws_none(ax):
     assert ax.get_legend() is None
 
 
-def test_cluster_map_with_more_clusters_than_colours_uses_one_plain_colour(ax):
-    """Five different labels (more than the 3 cluster colours): all points share one colour, not a repeating cycle."""
+def ring(n_clusters):
+    """n_clusters clusters of 2 points each, centroids on a circle of radius 10 in the order of their labels."""
+    angle = 2 * np.pi * np.arange(n_clusters) / n_clusters
+    centres = np.stack([10 * np.cos(angle), 10 * np.sin(angle)], axis=1)
+    features = np.concatenate([centres + [0.1, 0.0], centres - [0.1, 0.0]])
+    labels = np.concatenate([np.arange(n_clusters), np.arange(n_clusters)])
+    return features, labels
+
+
+def colour_of_cluster(axes, features, labels, cluster):
+    colours = point_colours(axes)
+    found = {colours[tuple(float(v) for v in features[i, :2])] for i in np.flatnonzero(labels == cluster)}
+    assert len(found) == 1                       # members of one cluster share one colour
+    return found.pop()
+
+
+def test_cluster_map_with_many_clusters_colours_every_point_by_cluster_with_a_repeating_cycle(ax):
+    """12 clusters on a ring: all points coloured, more than one colour, at most the cycle length, so colours repeat."""
     from houseplot import pca
-    pca.cluster_map(ax, FEATURES, np.arange(5))
-    assert len(set(point_colours(ax).values())) == 1
+    features, labels = ring(12)
+    pca.cluster_map(ax, features, labels)
+    per_cluster = [colour_of_cluster(ax, features, labels, c) for c in range(12)]
+    assert 1 < len(set(per_cluster)) <= len(pca.CLUSTER_COLOURS) < 12
+
+
+@pytest.mark.parametrize("n_clusters", [7, 12, 13])
+def test_cluster_map_neighbouring_clusters_on_the_ring_get_different_colours(ax, n_clusters):
+    """Also the last and the first cluster of the ring (neighbours) differ, which a plain 0, 1, 2, ... cycle misses."""
+    from houseplot import pca
+    features, labels = ring(n_clusters)
+    pca.cluster_map(ax, features, labels)
+    per_cluster = [colour_of_cluster(ax, features, labels, c) for c in range(n_clusters)]
+    assert all(per_cluster[c] != per_cluster[(c + 1) % n_clusters] for c in range(n_clusters))
+
+
+def test_cluster_colours_come_from_the_palette_and_are_not_the_pick_colour(ax):
+    from houseplot import pca
+    features, labels = ring(12)
+    pca.cluster_map(ax, features, labels)
+    palette_rgb = [to_rgba(hex_)[:3] for hex_ in palette.PALETTE.values()]
+    pick = to_rgba(palette.get(pca.PICK["colour"]))[:3]
+    for face in point_colours(ax).values():
+        assert any(np.allclose(face[:3], rgb) for rgb in palette_rgb)
+        assert not np.allclose(face[:3], pick)
+
+
+def test_cluster_colour_names_are_deterministic_and_do_not_depend_on_the_order_of_the_frames():
+    from houseplot import pca
+    features, labels = ring(12)
+    first = pca.cluster_colour_names(features, labels)
+    assert first == pca.cluster_colour_names(features, labels)
+    order = np.random.default_rng(0).permutation(len(labels))
+    assert first == pca.cluster_colour_names(features[order], labels[order])
+
+
+def test_cluster_map_legend_has_no_entry_per_cluster(ax):
+    from houseplot import pca
+    features, labels = ring(12)
+    pca.cluster_map(ax, features, labels, picks=[0, 1])
+    _, texts = ax.get_legend_handles_labels()
+    assert texts == ["frames (24)", "picks (2)"]
 
 
 def test_cluster_map_unclustered_frames_are_grey_whatever_the_number_of_clusters(ax):
@@ -210,3 +266,17 @@ def test_cluster_map_unclustered_frames_are_grey_whatever_the_number_of_clusters
     colour = point_colours(ax)
     assert colour[(10.0, 0.0)] != colour[(0.0, 0.0)]
     assert np.allclose(colour[(10.0, 0.0)][:3], to_rgba(palette.get("LIGHT"))[:3])
+
+
+def test_cluster_cycle_keeps_orange_and_green_shades_for_the_picks():
+    from houseplot import pca
+    assert not {"ORANGE", "LIGHT_ORANGE", "DARK_ORANGE", "AQUA", "BOND_GREEN"} & set(pca.CLUSTER_COLOURS)
+    assert len(set(pca.CLUSTER_COLOURS)) == len(pca.CLUSTER_COLOURS)
+
+
+def test_cluster_map_picks_are_squares_not_circles_like_the_candidates(ax):
+    from houseplot import pca
+    pca.cluster_map(ax, FEATURES, LABELS, picks=[1])
+    pick_layer = ax.collections[1]
+    square = pick_layer.get_paths()[0].vertices
+    assert len(square) == 5 and set(np.round(np.abs(square), 6).flatten()) == {0.5}      # unit square, not a circle
