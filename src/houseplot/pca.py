@@ -14,9 +14,9 @@ from . import palette as P
 # CONFIG ---------------------------------------------------------------------------------------------------------------
 BAR_COLOUR = "BLUE"              # share of the variance of one component
 CUMULATIVE_COLOUR = "ORANGE"     # cumulative share
-POOL_COLOUR = "LIGHT_BLUE"       # all frames when there are more clusters than colours (clusters are not told apart by colour)
 UNCLUSTERED_COLOUR = "LIGHT"     # frames without a cluster (label -1), e.g. left out by a rule
-CLUSTER_COLOURS = ("BLUE", "AQUA", "VIOLET")   # house cycle without the pick colour: one colour per cluster, at most this many
+CLUSTER_COLOURS = ("BLUE", "AQUA", "VIOLET", "LIGHT_ORANGE", "LIGHT_BLUE", "LIGHT_VIOLET")   # palette names; colours repeat
+                                 # when there are more clusters; no full ORANGE, that is the colour of the picks
 POINT = {"s": 28, "alpha": 0.6, "edge": "INK", "linewidth": 0.6}   # pool points (s in points^2)
 PICK = {"marker": "o", "s": 80, "colour": "ORANGE", "edge": "INK", "linewidth": 0.9}
 CENTRE = {"marker": "X", "s": 70, "colour": "INK"}
@@ -61,17 +61,39 @@ def legend_inside(ax):
     return legend
 
 
-def cluster_colours(labels) -> list:
-    """Point colour per frame: BLUE, AQUA, VIOLET by cluster label when there are at most that many clusters;
-    more clusters: one plain colour (POOL_COLOUR) for all; label -1 (no cluster) is always light grey."""
+def cluster_colour_names(features, labels) -> dict:
+    """Palette NAME of every cluster id (label >= 0): one of CLUSTER_COLOURS, repeated when there are more clusters.
+
+    Clusters are taken in the order of the angle of their centroid (PC1, PC2 units) around the centroid of all
+    clustered frames; each gets the colour whose nearest holder among the clusters already coloured is farthest away
+    (a colour not used yet counts as infinitely far; ties go to the first colour of CLUSTER_COLOURS). Neighbouring
+    clusters therefore differ in colour where the number of colours allows it. Deterministic."""
+    features = np.asarray(features, dtype=np.float64)
     labels = np.asarray(labels)
     ids = sorted({int(label) for label in labels if int(label) >= 0})
+    if not ids:
+        return {}
+    centroid = {cluster: features[labels == cluster, :2].mean(axis=0) for cluster in ids}
+    middle = np.mean([centroid[cluster] for cluster in ids], axis=0)
+    order = sorted(ids, key=lambda c: (np.arctan2(centroid[c][1] - middle[1], centroid[c][0] - middle[0]), c))
+    holders = {name: [] for name in CLUSTER_COLOURS}      # colour name -> centroids that already have it
+    chosen = {}
+    for cluster in order:
+        def nearest_holder(name):
+            points = holders[name]
+            return np.inf if not points else min(np.linalg.norm(centroid[cluster] - q) for q in points)
+        best = max(CLUSTER_COLOURS, key=lambda name: (nearest_holder(name), -CLUSTER_COLOURS.index(name)))
+        chosen[cluster] = best
+        holders[best].append(centroid[cluster])
+    return chosen
+
+
+def cluster_colours(features, labels) -> list:
+    """Point colour (hex) per frame from its cluster (see cluster_colour_names); label -1 (no cluster) is light grey."""
+    labels = np.asarray(labels)
+    names = cluster_colour_names(features, labels)
     none = P.get(UNCLUSTERED_COLOUR)
-    if len(ids) > len(CLUSTER_COLOURS):
-        pool = P.get(POOL_COLOUR)
-        return [none if int(label) < 0 else pool for label in labels]
-    by_id = {cluster: P.get(CLUSTER_COLOURS[i]) for i, cluster in enumerate(ids)}
-    return [none if int(label) < 0 else by_id[int(label)] for label in labels]
+    return [none if int(label) < 0 else P.get(names[int(label)]) for label in labels]
 
 
 def cluster_map(ax, features, labels, picks=None, centres=None, explained=None, pick_label="picks",
@@ -80,15 +102,15 @@ def cluster_map(ax, features, labels, picks=None, centres=None, explained=None, 
 
     features (n, >=2) in PCA units; labels (n,) integer cluster ids, -1 = no cluster; picks indices into features;
     centres (k, >=2) in the same units; explained the shares of the variance of PC1 and PC2 for the axis labels.
-    With at most len(CLUSTER_COLOURS) clusters the points are coloured by cluster; with more, all points have one plain
-    colour and the picks (one frame per cluster) mark the clusters. Points: thin black edge, alpha, rasterized."""
+    Every point is coloured by its cluster from the cycle CLUSTER_COLOURS (colours repeat for many clusters; neighbouring
+    clusters differ where possible); there is no legend entry per cluster. Points: thin black edge, alpha, rasterized."""
     features = np.asarray(features, dtype=np.float64)
     if features.ndim != 2 or features.shape[1] < 2:
         raise ValueError("the map needs features with at least 2 columns")
     labels = np.asarray(labels)
     if labels.shape != (len(features),):
         raise ValueError(f"labels has {labels.size} entries for {len(features)} frames")
-    ax.scatter(features[:, 0], features[:, 1], c=cluster_colours(labels), s=POINT["s"], alpha=POINT["alpha"],
+    ax.scatter(features[:, 0], features[:, 1], c=cluster_colours(features, labels), s=POINT["s"], alpha=POINT["alpha"],
                edgecolors=P.get(POINT["edge"]), linewidths=POINT["linewidth"], rasterized=True, zorder=2,
                label=f"{pool_label} ({len(features)})")
     if picks is not None:
