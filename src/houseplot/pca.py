@@ -15,10 +15,10 @@ from . import palette as P
 BAR_COLOUR = "BLUE"              # share of the variance of one component
 CUMULATIVE_COLOUR = "ORANGE"     # cumulative share
 UNCLUSTERED_COLOUR = "LIGHT"     # frames without a cluster (label -1), e.g. left out by a rule
-CLUSTER_COLOURS = ("BLUE", "AQUA", "VIOLET", "LIGHT_ORANGE", "LIGHT_BLUE", "LIGHT_VIOLET")   # palette names; colours repeat
-                                 # when there are more clusters; no full ORANGE, that is the colour of the picks
+CLUSTER_COLOURS = ("BLUE", "VIOLET", "LIGHT_BLUE", "LIGHT_VIOLET", "DARK_BLUE", "MUTED")   # palette names; colours repeat when
+                                 # there are more clusters; no orange or green (any shade): those are the colours of the picks
 POINT = {"s": 28, "alpha": 0.6, "edge": "INK", "linewidth": 0.6}   # pool points (s in points^2)
-PICK = {"marker": "o", "s": 80, "colour": "ORANGE", "edge": "INK", "linewidth": 0.9}
+PICK = {"marker": "s", "s": 80, "colour": "ORANGE", "edge": "INK", "linewidth": 0.9}
 CENTRE = {"marker": "X", "s": 70, "colour": "INK"}
 LEGEND = {"loc": "best", "framealpha": 1.0, "fancybox": False}
 # ----------------------------------------------------------------------------------------------------------------------

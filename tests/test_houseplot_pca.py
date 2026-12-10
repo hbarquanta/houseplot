@@ -266,3 +266,17 @@ def test_cluster_map_unclustered_frames_are_grey_whatever_the_number_of_clusters
     colour = point_colours(ax)
     assert colour[(10.0, 0.0)] != colour[(0.0, 0.0)]
     assert np.allclose(colour[(10.0, 0.0)][:3], to_rgba(palette.get("LIGHT"))[:3])
+
+
+def test_cluster_cycle_keeps_orange_and_green_shades_for_the_picks():
+    from houseplot import pca
+    assert not {"ORANGE", "LIGHT_ORANGE", "DARK_ORANGE", "AQUA", "BOND_GREEN"} & set(pca.CLUSTER_COLOURS)
+    assert len(set(pca.CLUSTER_COLOURS)) == len(pca.CLUSTER_COLOURS)
+
+
+def test_cluster_map_picks_are_squares_not_circles_like_the_candidates(ax):
+    from houseplot import pca
+    pca.cluster_map(ax, FEATURES, LABELS, picks=[1])
+    pick_layer = ax.collections[1]
+    square = pick_layer.get_paths()[0].vertices
+    assert len(square) == 5 and set(np.round(np.abs(square), 6).flatten()) == {0.5}      # unit square, not a circle
