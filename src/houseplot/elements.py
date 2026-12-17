@@ -29,6 +29,7 @@ DEFAULTS = {
     "Cu": Element("#c88033", "#7a4d1c", 1.28, 1.0),    # slab drawings METAL_STYLE / COL; OVITO radius
     "O": Element("#e34948", "#7a1f1f", 0.74, 0.65),    # slab drawings COL (fill, edge, alpha); OVITO radius
     "C": Element("#909090", P.INK, 0.77, 1.0),         # OVITO 3.17.2 default colour (0.565, 0.565, 0.565) and radius (checked 2026-11-24); edge INK as for Au, H
+    "Pt": Element("#e6d9ad", P.INK, 1.39, 1.0),        # OVITO 3.17.2 default colour (0.90, 0.85, 0.68) and radius (read 2026-12-17 with load_defaults; the same read gives Cu #c88033 / 1.28 as above); edge INK as for Au
 }
 VARIANTS = {
     "h_light": {"H": Element("#f4f4f4", P.INK, 0.46, 1.0)},     # older cluster renders ELEMENT_COLORS

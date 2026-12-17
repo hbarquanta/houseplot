@@ -64,3 +64,9 @@ def test_data_colour_and_dataset_roles():
     assert elements.data_colour("Pd") == "#3f7fbf"
     assert elements.data_colour("H") == elements.get("H").edge      # light fill: drawn in its edge colour
     assert role("frame_source", "NS") == role("model_family", "ns_frames")
+
+
+def test_pt_is_ovito_default():
+    # OVITO 3.17.2 ParticleType(name="Pt").load_defaults(): colour (0.90, 0.85, 0.68), radius 1.39 (read 2026-12-17)
+    assert elements.get("Pt").fill == "#e6d9ad"
+    assert elements.get("Pt").radius == 1.39
